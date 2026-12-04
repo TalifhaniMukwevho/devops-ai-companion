@@ -69,6 +69,10 @@ def _escape_inline(value: str) -> str:
     return value.replace("`", "\\`").replace("\r", " ").replace("\n", " ")
 
 
+def review_exit_code(report: dict[str, Any]) -> int:
+    return 1 if report.get("findings") else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Create a read-only GitHub pull request review summary")
     parser.add_argument("pull_request_number", type=int)
@@ -96,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
             summary_file.write(markdown)
     else:
         print(markdown)
-    return 0
+    return review_exit_code(report)
 
 
 if __name__ == "__main__":
