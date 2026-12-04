@@ -12,12 +12,24 @@ jobs:
   review:
     name: Read-only review report
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out trusted base revision
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
+
+      - name: Start Ollama and download the review model
+        run: |
+          docker run -d --name ollama -p 11434:11434 ollama/ollama:latest
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec ollama ollama pull qwen3:1.7b
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -33,4 +45,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_API_URL: ${{ github.api_url }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          OLLAMA_AI_REVIEW_ENABLED: "true"
+          OLLAMA_BASE_URL: http://127.0.0.1:11434
+          OLLAMA_MODEL: qwen3:1.7b
         run: python -m devops_ai_companion.github_review_cli "$PR_NUMBER"

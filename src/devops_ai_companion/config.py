@@ -20,6 +20,7 @@ class Settings:
     github_repository: str | None = None
     github_token_configured: bool = False
     github_api_url: str = "https://api.github.com"
+    ollama_ai_review_enabled: bool = False
     azure_devops_pat: str | None = field(default=None, repr=False)
     github_token: str | None = field(default=None, repr=False)
 
@@ -36,6 +37,8 @@ class Settings:
             azure_devops_pat=_optional("AZURE_DEVOPS_PAT"),
             ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             ollama_model=os.getenv("OLLAMA_MODEL", "qwen3:8b"),
+            ollama_ai_review_enabled=os.getenv("OLLAMA_AI_REVIEW_ENABLED", "false").lower()
+            in {"1", "true", "yes", "on"},
             log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
         )
 
