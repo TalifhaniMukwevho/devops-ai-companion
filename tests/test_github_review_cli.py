@@ -1,4 +1,12 @@
-from devops_ai_companion.github_review_cli import format_github_summary
+from devops_ai_companion.github_review_cli import format_github_summary, review_exit_code
+
+
+def test_review_fails_when_findings_exist():
+    assert review_exit_code({"findings": [{"severity": "medium"}]}) == 1
+
+
+def test_review_passes_when_no_findings_exist():
+    assert review_exit_code({"findings": []}) == 0
 
 
 def test_summary_reports_findings_without_source_evidence():
