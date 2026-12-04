@@ -4,7 +4,8 @@ from fastmcp import FastMCP
 
 from devops_ai_companion.azure_devops import AzureDevOpsClient, AzureDevOpsError
 from devops_ai_companion.config import Settings
-from devops_ai_companion.github_client import GitHubAuthError, GitHubClient, GitHubError
+from devops_ai_companion.github_client import GitHubClient
+from devops_ai_companion.github_pr_reviewer import review_github_pull_request
 from devops_ai_companion.logging_setup import configure_logging
 from devops_ai_companion.ollama import OllamaClient
 from devops_ai_companion.pr_reviewer import review_files
@@ -77,37 +78,7 @@ def github_review_pull_request(pull_request_number: int, repository: str | None 
     settings = Settings.from_environment()
     selected_repository = repository or settings.github_repository
     with _github_client(settings, repository) as client:
-        pull_request = client.get_pull_request(pull_request_number)
-        head = pull_request.get("head") or {}
-        head_sha = head.get("sha")
-        if not head_sha:
-            raise GitHubError("GitHub pull request did not include a head commit")
-
-        changed_files = client.get_pull_request_files(pull_request_number)
-        files = []
-        skipped_files = []
-        for changed_file in changed_files:
-            path = changed_file.get("filename")
-            if not path or changed_file.get("status") == "removed":
-                continue
-            try:
-                content = client.get_file_content(path, head_sha)
-            except GitHubAuthError:
-                raise
-            except GitHubError:
-                skipped_files.append(path)
-                continue
-            files.append({"path": path, "content": content})
-
-        report = review_files(files)
-        report["pull_request"] = {
-            "number": pull_request_number,
-            "title": pull_request.get("title", ""),
-            "repository": selected_repository,
-            "head_sha": head_sha,
-        }
-        report["skipped_files"] = skipped_files
-        return report
+        return review_github_pull_request(client, pull_request_number, selected_repository or "")
 
 
 @mcp.tool()

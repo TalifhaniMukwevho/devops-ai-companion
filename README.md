@@ -13,6 +13,7 @@ The current implementation provides:
 - An Azure DevOps REST client
 - Read-only MCP tools for listing pull requests and changed files
 - Read-only GitHub pull request listing and review
+- Automatic read-only GitHub Actions review summaries on pull requests
 - Deterministic PR review reports for secrets and debugging statements
 - Salesforce user story requirement and metadata analysis
 - Salesforce package planning XML, inventory, checklist, and in-memory ZIP
@@ -73,6 +74,12 @@ Azure credentials are read from `AZURE_DEVOPS_ORG_URL`, `AZURE_DEVOPS_PROJECT`, 
 For GitHub Enterprise Server, set `GITHUB_API_URL` to its API root. The GitHub tools only read repository and pull request data; they do not post reviews, comments, approvals, or changes.
 
 To test with a real GitHub repository, put the repository and token in `.env`, start the MCP server, call `github_list_pull_requests`, then use a returned PR number with `github_review_pull_request`. The token should be limited to the target repository and read-only permissions.
+
+### On-demand and automatic GitHub reviews
+
+On-demand reviews use `github_review_pull_request` from the MCP server. Automatic reviews use `.github/workflows/github-pr-review.yml`; after that workflow is on the repository's default branch, it runs when a PR is opened, updated, reopened, or marked ready for review. It checks out the trusted base revision, reads changed PR files through the GitHub API using the workflow's automatically provided `GITHUB_TOKEN`, and writes a report to the Actions run summary. It has only `contents: read` and `pull-requests: read` permissions and does not comment, approve, or change the PR.
+
+Both modes currently use deterministic checks for likely hard-coded credentials and debugging statements. They are an initial review aid, not a full AI correctness or security audit. PRs from forks are supported for publicly readable files; unavailable or non-text files are listed as skipped.
 
 ## Test
 

@@ -86,10 +86,15 @@ class GitHubClient:
             page += 1
         return files
 
-    def get_file_content(self, path: str, ref: str) -> str:
+    def get_file_content(self, path: str, ref: str, *, repository: str | None = None) -> str:
         encoded_path = quote(path.lstrip("/"), safe="/")
+        source_repository = repository or self.repository
+        if source_repository.count("/") != 1 or any(
+            not part.strip() for part in source_repository.split("/")
+        ):
+            raise ValueError("repository must use the owner/name format")
         payload = self._get_json(
-            f"/repos/{quote(self.repository, safe='/')}/contents/{encoded_path}",
+            f"/repos/{quote(source_repository, safe='/')}/contents/{encoded_path}",
             {"ref": ref},
         )
         if not isinstance(payload, dict) or payload.get("encoding") != "base64":

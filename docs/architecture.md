@@ -9,6 +9,8 @@ The application uses a `src` package layout and separates configuration, logging
 - `status.py`: pure status report generation
 - `azure_devops.py`: read-only Azure DevOps REST operations with HTTPX
 - `github_client.py`: read-only GitHub REST operations with HTTPX
+- `github_pr_reviewer.py`: shared GitHub PR fetch-and-review flow for MCP and Actions
+- `github_review_cli.py`: GitHub Actions summary writer
 - `pr_reviewer.py`: deterministic pull request finding generation
 - `salesforce_story_analyser.py`: requirement and Salesforce metadata analysis
 - `salesforce_package_generator.py`: package XML, inventory, checklist, and ZIP planning documents

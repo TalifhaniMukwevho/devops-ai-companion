@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "devopsAiCompanion": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "devops_ai_companion.server"]
+    }
+  }
+}

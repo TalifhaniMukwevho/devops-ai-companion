@@ -12,7 +12,10 @@ class FakeGitHubClient:
         return {
             "number": pull_request_number,
             "title": "Add debug output",
-            "head": {"sha": "immutable-head-sha"},
+            "head": {
+                "sha": "immutable-head-sha",
+                "repo": {"full_name": "contributor/demo-repo"},
+            },
         }
 
     def get_pull_request_files(self, pull_request_number):
@@ -21,9 +24,10 @@ class FakeGitHubClient:
             {"filename": "deleted.py", "status": "removed"},
         ]
 
-    def get_file_content(self, path, ref):
+    def get_file_content(self, path, ref, *, repository):
         assert path == "src/app.py"
         assert ref == "immutable-head-sha"
+        assert repository == "contributor/demo-repo"
         return 'print("debug")\n'
 
 
