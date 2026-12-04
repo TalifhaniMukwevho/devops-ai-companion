@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 
@@ -7,9 +9,11 @@ from devops_ai_companion.ollama import OllamaClient, OllamaError
 def test_ollama_generate_returns_model_response():
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/api/generate"
-        body = request.read()
-        assert b"\"stream\": false" in body.lower() or b'"stream":false' in body.lower()
-        assert b"qwen3:8b" in body
+        body = json.loads(request.read())
+        assert body["stream"] is False
+        assert body["format"] == "json"
+        assert body["system"] == "Review system"
+        assert body["model"] == "qwen3:8b"
         return httpx.Response(200, json={"response": "  Summary of the review  "})
 
     client = OllamaClient(
@@ -18,7 +22,7 @@ def test_ollama_generate_returns_model_response():
         client=httpx.Client(transport=httpx.MockTransport(handler)),
     )
 
-    result = client.generate("Summarise this report")
+    result = client.generate("Summarise this report", system="Review system", format="json")
 
     assert result == {
         "status": "generated",

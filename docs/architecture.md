@@ -12,6 +12,7 @@ The application uses a `src` package layout and separates configuration, logging
 - `github_pr_reviewer.py`: shared GitHub PR fetch-and-review flow for MCP and Actions
 - `github_review_cli.py`: GitHub Actions summary writer
 - `pr_reviewer.py`: deterministic pull request finding generation
+- `ai_pr_reviewer.py`: validated Ollama-backed code findings merged with deterministic checks
 - `salesforce_story_analyser.py`: requirement and Salesforce metadata analysis
 - `salesforce_package_generator.py`: package XML, inventory, checklist, and ZIP planning documents
 - `ollama.py`: optional local Ollama text-generation client

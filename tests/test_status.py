@@ -74,6 +74,12 @@ def test_status_reports_github_setup_without_token_value():
     assert "ghp-never-return-this-token" not in str(result)
 
 
+def test_settings_enable_local_ai_review_from_environment(monkeypatch):
+    monkeypatch.setenv("OLLAMA_AI_REVIEW_ENABLED", "true")
+
+    assert Settings.from_environment().ollama_ai_review_enabled is True
+
+
 def test_status_reports_fully_configured_azure_devops():
     settings = Settings(
         azure_devops_org_url="https://dev.azure.com/example",

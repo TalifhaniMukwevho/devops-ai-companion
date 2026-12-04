@@ -27,7 +27,13 @@ class OllamaClient:
         self.model = model
         self._client = client or httpx.Client(timeout=timeout)
 
-    def generate(self, prompt: str, *, system: str | None = None) -> dict[str, Any]:
+    def generate(
+        self,
+        prompt: str,
+        *,
+        system: str | None = None,
+        format: str | dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         if not prompt.strip():
             raise ValueError("prompt is required")
 
@@ -38,6 +44,8 @@ class OllamaClient:
         }
         if system:
             body["system"] = system
+        if format:
+            body["format"] = format
 
         try:
             response = self._client.post(f"{self.base_url}/api/generate", json=body)

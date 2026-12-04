@@ -78,6 +78,18 @@ def github_review_pull_request(pull_request_number: int, repository: str | None 
     settings = Settings.from_environment()
     selected_repository = repository or settings.github_repository
     with _github_client(settings, repository) as client:
+        if settings.ollama_ai_review_enabled:
+            with OllamaClient(
+                settings.ollama_base_url,
+                settings.ollama_model,
+                timeout=180.0,
+            ) as ai_client:
+                return review_github_pull_request(
+                    client,
+                    pull_request_number,
+                    selected_repository or "",
+                    ai_client,
+                )
         return review_github_pull_request(client, pull_request_number, selected_repository or "")
 
 
